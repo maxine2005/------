@@ -28,7 +28,7 @@ const projects = [
         { label: '产品效果图 03', path: '作品集/1除螨仪/2效果图/除螨仪效果图.103.jpg', type: 'image' },
         { label: '产品效果图 04', path: '作品集/1除螨仪/2效果图/除螨仪效果图.97.jpg', type: 'image' },
       ] },
-      { name: '产品动画', files: [{ label: '产品动画', path: '作品集/1除螨仪/产品动画/产品动画.mp4', type: 'video' }] },
+      { name: '产品动画', files: [1, 2, 3].map((n) => ({ label: `产品动画 0${n}`, path: `作品集/1除螨仪/产品动画/产品动画${n}.mp4`, type: 'video' })) },
     ],
   },
   {
@@ -43,7 +43,7 @@ const projects = [
   {
     id: 'mobility', number: '03', title: '适老化智能搬运电动车设计', short: '适老化电动车', en: 'DESIGN FOR INDEPENDENCE', category: '用户研究 / 适老化 / 产品定义',
     intro: '针对银发经济与关节损伤人群“能走但不能搬”的痛点，探索更友好的搬运体验。',
-    groups: [{ name: '项目 PDF', files: [{ label: '查看完整项目', path: '作品集/3.适老化智能电动车设计/PDF.pdf', type: 'pdf' }] }],
+    groups: [{ name: '1 项目 PDF', files: [{ label: '查看完整项目', path: '作品集/3.适老化智能电动车设计/PDF.pdf', type: 'pdf' }] }, { name: '2 效果图', files: ['66', '75', '85', '88'].map((n, i) => ({ label: `效果图 0${i + 1}`, path: `作品集/3.适老化智能电动车设计/2效果图/课题5.${n}.jpg`, type: 'image' })) }],
   },
   {
     id: 'visual', number: '04', title: '信息可视化', short: '信息可视化', en: 'INFORMATION DESIGN', category: '信息可视化 / 视觉表达', intro: '通过信息图表与思维导图，将复杂内容组织成清晰、易读的视觉叙事。',
@@ -228,13 +228,13 @@ function Media({ file, index }) {
   const url = asset(file.path);
   const imageUrl = file.path === '作品集/2火箭发射交互模型/2制作过程/5.jpg' ? `${url}?v=original` : file.path === '作品集/1除螨仪/1展板/爆炸展板.jpg' ? `${url}?v=exploded-board-2` : url;
   const videoUrl = file.type === 'video' && file.path.startsWith('作品集/5其他设计/') ? `${url}?v=h264` : url;
-  if (file.type === 'video') return <div className="media video-wrap"><video controls controlsList="nodownload nofullscreen noremoteplayback" disablePictureInPicture disableRemotePlayback playsInline preload={file.path === '作品集/1除螨仪/产品动画/产品动画.mp4' ? 'auto' : 'metadata'} onContextMenu={(event) => event.preventDefault()} src={videoUrl} /><span className="media-caption">{String(index + 1).padStart(2, '0')} / {file.label}</span></div>;
+  if (file.type === 'video') return <div className="media video-wrap"><video controls controlsList="nodownload nofullscreen noremoteplayback" disablePictureInPicture disableRemotePlayback playsInline poster={file.path.startsWith('作品集/1除螨仪/产品动画/') ? 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 9%22%3E%3Cpath fill=%22black%22 d=%22M0 0h16v9H0z%22/%3E%3C/svg%3E' : undefined} preload={file.path === '作品集/1除螨仪/产品动画/产品动画.mp4' ? 'auto' : 'metadata'} onContextMenu={(event) => event.preventDefault()} src={videoUrl} /><span className="media-caption">{String(index + 1).padStart(2, '0')} / {file.label}</span></div>;
   if (file.type === 'pdf') return <div className="pdf-card"><div><span className="pdf-mark">PDF</span><p>完整项目文档<br /><small>研究 · 洞察 · 设计方案</small></p></div><iframe src={`${url}?v=20261031b#toolbar=0&navpanes=0&zoom=45`} title="适老化智能电动车设计 PDF" loading="lazy" /><a className="pdf-mobile-open" href={`${url}?v=20261031b`} target="_blank" rel="noreferrer">查看源文件 <ArrowUpRight size={16} /></a></div>;
   return <div className="media image-wrap"><img loading="lazy" src={imageUrl} alt={file.label} /><span className="media-caption">{String(index + 1).padStart(2, '0')} / {file.label}</span></div>;
 }
 
 function Project({ project, setActive }) {
-  return <article className="project" id={project.id} onMouseEnter={() => setActive(project.id)}><div className="project-heading"><span className="project-number">{project.number} <i /> CASE STUDY</span><span className="project-category">{project.category}</span></div><div className="project-title-row"><h3>{project.title}</h3><span className="project-en">{project.en}</span></div><p className="project-intro">{project.intro}</p>{project.empty ? <div className="empty-project"><span>04 — VISUAL STUDIES</span><p>目录项已保留<br /><small>该文件夹当前没有可展示的素材。</small></p></div> : project.groups.map((group, groupIndex) => <section className="asset-group" id={`${project.id}-group-${groupIndex}`} key={group.name}><div className="asset-group-head"><span>{group.name}</span><span>{String(group.files.length).padStart(2, '0')} ASSETS</span></div><div data-mite-effects={project.id === 'mite' && groupIndex === 1 ? '' : undefined} className={`media-grid ${group.files.length === 1 ? 'single' : ''} ${group.files.length > 4 ? 'dense' : ''} ${project.id === 'visual' || project.id === 'misc' || ((project.id === 'rocket' || project.id === 'mite') && groupIndex === 0) ? 'stacked' : ''}`}>{group.files.map((file, i) => <Media key={file.path} file={file} index={i} />)}</div></section>)}</article>
+  return <article className="project" id={project.id} onMouseEnter={() => setActive(project.id)}><div className="project-heading"><span className="project-number">{project.number} <i /> CASE STUDY</span><span className="project-category">{project.category}</span></div><div className="project-title-row"><h3>{project.title}</h3><span className="project-en">{project.en}</span></div><p className="project-intro">{project.intro}</p>{project.empty ? <div className="empty-project"><span>04 — VISUAL STUDIES</span><p>目录项已保留<br /><small>该文件夹当前没有可展示的素材。</small></p></div> : project.groups.map((group, groupIndex) => <section className="asset-group" id={`${project.id}-group-${groupIndex}`} key={group.name}><div className="asset-group-head"><span>{group.name}</span><span>{String(group.files.length).padStart(2, '0')} ASSETS</span></div><div data-mite-effects={project.id === 'mite' && groupIndex === 1 ? '' : undefined} className={`media-grid ${group.files.length === 1 ? 'single' : ''} ${group.files.length > 4 ? 'dense' : ''} ${(project.id === 'mite' && groupIndex === 2) || project.id === 'visual' || project.id === 'misc' || ((project.id === 'rocket' || project.id === 'mite') && groupIndex === 0) ? 'stacked' : ''}`}>{group.files.map((file, i) => <Media key={file.path} file={file} index={i} />)}</div></section>)}</article>
 }
 
 function Work() {
